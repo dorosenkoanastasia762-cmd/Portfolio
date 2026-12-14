@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Твій Хід — CRM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="logo-mark">ТХ</div>
+      <h1>Твій Хід CRM</h1>
+      <p>Система обробки заявок фонду з Telegram-ботів</p>
+
+      <label>Оберіть акаунт</label>
+      <select id="accountSelect"></select>
+
+      <input id="loginInput" type="text" placeholder="Логін" autocomplete="username" />
+      <input id="passwordInput" type="password" placeholder="Пароль" autocomplete="current-password" />
+      <button class="btn btn-primary btn-full" onclick="login()">Увійти</button>
+      <p class="login-hint">Тестовий адмін: <b>sjsjsjhnn</b> / <b>LjhjQaz12)</b></p>
+      <p class="login-hint">Керування процесами: <b>process</b> / <b>process123</b></p>
+    </div>
+  </div>
+
+  <div class="app hidden" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-small">ТХ</div>
+        <div>
+          <strong>Твій Хід</strong>
+          <span>CRM System</span>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-item active" onclick="showPage('dashboard', this)">Dashboard</button>
+        <button class="nav-item" onclick="showPage('applications', this)">Заявки</button>
+        <button class="nav-item" onclick="showPage('employees', this)" data-admin>Співробітники</button>
+        <button class="nav-item" onclick="showPage('analytics', this)" data-admin>Статистика</button>
+        <button class="nav-item" onclick="showPage('events', this)" data-admin>Події / програми</button>
+        <button class="nav-item" onclick="showPage('settings', this)">Налаштування</button>
+      </nav>
+
+      <button class="logout" onclick="logout()">Вийти</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="roleText">Роль</p>
+        </div>
+        <div class="profile">
+          <span class="bell">3</span>
+          <div class="avatar" id="avatar">А</div>
+        </div>
+      </header>
+
+      <section class="page" id="dashboardPage">
+        <div class="stats-grid">
+          <div class="stat-card"><span>Нові заявки</span><strong id="newCount">0</strong></div>
+          <div class="stat-card"><span>В роботі</span><strong id="workCount">0</strong></div>
+          <div class="stat-card"><span>Уточнення</span><strong id="clarifyCount">0</strong></div>
+          <div class="stat-card"><span>Завершено</span><strong id="doneCount">0</strong></div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Останні заявки</h3>
+              <button class="btn btn-soft" onclick="showPage('applications')">Всі заявки</button>
+            </div>
+            <div id="recentApplications" class="cards-list"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Останні події</h3>
+            <div class="timeline" id="activityTimeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="applicationsPage">
+        <div class="filters">
+          <input id="searchInput" oninput="renderApplications()" placeholder="Пошук: ID, ПІБ, телефон, місто..." />
+          <select id="statusFilter" onchange="renderApplications()">
+            <option value="all">Всі статуси</option>
+            <option value="new">Нові</option>
+            <option value="clarification">Уточнення</option>
+            <option value="transferred">Передані на реалізацію</option>
+            <option value="in_work">В роботі</option>
+            <option value="declined">Відмовлені</option>
+            <option value="completed">Завершені</option>
+          </select>
+          <select id="departmentFilter" onchange="renderApplications()">
+            <option value="all">Всі доступні відділи</option>
+            <option value="Тварини">Тварини</option>
+            <option value="Діти">Діти</option>
+            <option value="Військові">Військові</option>
+            <option value="ВПО">ВПО</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Відділ</th>
+                <th>Заявник</th>
+                <th>Категорія</th>
+                <th>Статус</th>
+                <th>Відповідальний</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="applicationsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page hidden" id="employeesPage">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Співробітники</h3>
+              <p class="meta">Тут керуючі можуть налаштувати ролі, логіни, паролі та доступ до одного або кількох відділів.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openEmployeeModal()">Додати співробітника</button>
+          </div>
+          <div id="employeesList" class="employees-grid"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="analyticsPage">
+        <div class="stats-grid analytics">
+          <div class="stat-card"><span>Всього заявок</span><strong id="allCount">0</strong></div>
+          <div class="stat-card"><span>Тварини</span><strong id="animalsCount">0</strong></div>
+          <div class="stat-card"><span>Діти</span><strong id="childrenCount">0</strong></div>
+          <div class="stat-card"><span>Військові</span><strong id="militaryCount">0</strong></div>
+          <div class="stat-card"><span>ВПО</span><strong id="vpoCount">0</strong></div>
+          <div class="stat-card"><span>Відмовлено</span><strong id="declinedCount">0</strong></div>
+        </div>
+        <div class="panel">
+          <h3>Завантаженість менеджерів</h3>
+          <div class="bars" id="managerBars"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="eventsPage">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Події та освітні програми</h3>
+            <button class="btn btn-primary" onclick="openEventModal()">Створити подію</button>
+          </div>
+          <div class="cards-list" id="eventsList"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="settingsPage">
+        <div class="panel empty-settings">
+          <h3>Налаштування</h3>
+          <p class="meta">Поки тут нічого немає.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="applicationModal">
+    <div class="modal-card large">
+      <button class="close" onclick="closeModal('applicationModal')">×</button>
+      <div id="applicationDetails"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="employeeModal">
+    <div class="modal-card">
+      <button class="close" onclick="closeModal('employeeModal')">×</button>
+      <h3 id="employeeModalTitle">Додати співробітника</h3>
+      <input type="hidden" id="editingEmployeeIndex" />
+
+      <input id="empName" placeholder="Імʼя співробітника" />
+      <input id="empLogin" placeholder="Логін для входу" autocomplete="off" />
+      <input id="empPassword" type="password" placeholder="Пароль для входу" autocomplete="new-password" />
+
+      <select id="empRole" onchange="syncEmployeeDepartmentAccess()">
+        <option>Менеджер реагування</option>
+        <option>Менеджер реалізації</option>
+        <option>Менеджер керування процесами</option>
+        <option>Адміністратор</option>
+      </select>
+
+      <label class="field-label">Доступ до відділів</label>
+      <div class="departments-box" id="empDepartmentsBox">
+        <label><input type="checkbox" name="empDepartment" value="Тварини" /> Тварини</label>
+        <label><input type="checkbox" name="empDepartment" value="Діти" /> Діти</label>
+        <label><input type="checkbox" name="empDepartment" value="Військові" /> Військові</label>
+        <label><input type="checkbox" name="empDepartment" value="ВПО" /> ВПО</label>
+      </div>
+      <p class="meta departments-hint" id="departmentsHint">Для менеджера можна обрати один або кілька відділів.</p>
+
+      <input id="adminPasswordForEmployee" type="password" placeholder="Ваш пароль для підтвердження" autocomplete="current-password" />
+      <button class="btn btn-primary btn-full" onclick="saveEmployeeFromModal()" id="employeeSaveButton">Створити акаунт</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="eventModal">
+    <div class="modal-card">
+      <button class="close" onclick="closeModal('eventModal')">×</button>
+      <h3>Створити подію</h3>
+      <input id="eventTitle" placeholder="Назва події / програми" />
+      <textarea id="eventText" placeholder="Опис події, місто, умови, деталі..."></textarea>
+      <input id="adminPasswordForEvent" type="password" placeholder="Ваш пароль для підтвердження" autocomplete="current-password" />
+      <button class="btn btn-primary btn-full" onclick="addEvent()">Додати подію</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
